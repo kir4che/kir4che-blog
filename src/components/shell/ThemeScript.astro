@@ -7,18 +7,22 @@
       }
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     };
-    var applyTheme = function () {
+    var applyTheme = function (root) {
       var theme = getTheme();
-      var root = document.documentElement;
       root.classList[theme === 'dark' ? 'add' : 'remove']('dark');
       root.style.colorScheme = theme;
       root.style.backgroundColor = theme === 'dark' ? '#171717' : '#fff9f9';
       root.style.color = theme === 'dark' ? '#e5e5e5' : '#262626';
     };
-    applyTheme();
-    // 新 DOM 已替換但瀏覽器尚未繪製前，先套用主題，避免閃爍。
-    document.addEventListener('astro:after-swap', applyTheme);
+    applyTheme(document.documentElement);
+    // swap 會用新文件的屬性覆蓋 <html>，須在 swap 前先套用主題。
+    // 若等到 after-swap，期間的樣式計算會以淺色為起點，觸發顏色 transition 而閃白。
+    document.addEventListener('astro:before-swap', function (event) {
+      applyTheme(event.newDocument.documentElement);
+    });
     // 監聽 theme-changed 事件，當主題變更時重新套用主題。
-    window.addEventListener('theme-changed', applyTheme);
+    window.addEventListener('theme-changed', function () {
+      applyTheme(document.documentElement);
+    });
   })();
 </script>

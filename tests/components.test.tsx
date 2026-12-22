@@ -73,34 +73,40 @@ describe('ThemeScript（0488eb7、6b5a856）', () => {
   );
 
   it.each(cases)('saved=$saved prefersDark=$prefersDark', ({ saved, prefersDark }) => {
-    const classes = new Set<string>();
-    const listeners: Record<string, () => void> = {};
-    const on = (name: string, fn: () => void) => (listeners[name] = fn);
-    const style: Record<string, string> = {};
+    const createRoot = () => {
+      const classes = new Set<string>();
+      const style: Record<string, string> = {};
+      const classList = {
+        add: (c: string) => classes.add(c),
+        remove: (c: string) => classes.delete(c),
+      };
+      return { classes, style, classList };
+    };
+    const current = createRoot();
+    type Listener = (event?: { newDocument: { documentElement: unknown } }) => void;
+    const listeners: Record<string, Listener> = {};
+    const on = (name: string, fn: Listener) => (listeners[name] = fn);
     vm.runInNewContext(script, {
       localStorage: { getItem: () => saved },
       window: { matchMedia: () => ({ matches: prefersDark }), addEventListener: on },
       document: {
         addEventListener: on,
-        documentElement: {
-          style,
-          classList: {
-            add: (c: string) => classes.add(c),
-            remove: (c: string) => classes.delete(c),
-          },
-        },
+        documentElement: current,
       },
     });
 
     const dark = saved === 'dark' || (saved !== 'light' && prefersDark);
-    expect(classes.has('dark')).toBe(dark);
+    expect(current.classes.has('dark')).toBe(dark);
 
-    for (const event of ['astro:after-swap', 'theme-changed']) {
-      if (dark) classes.clear();
-      else classes.add('dark');
-      listeners[event]();
-      expect(classes.has('dark')).toBe(dark);
-      expect(style.colorScheme).toBe(dark ? 'dark' : 'light');
-    }
+    // 換頁：swap 前新文件就要帶有主題，否則中間會以淺色計算樣式而閃白。
+    const incoming = createRoot();
+    listeners['astro:before-swap']({ newDocument: { documentElement: incoming } });
+    expect(incoming.classes.has('dark')).toBe(dark);
+    expect(incoming.style.colorScheme).toBe(dark ? 'dark' : 'light');
+
+    if (dark) current.classes.clear();
+    else current.classes.add('dark');
+    listeners['theme-changed']();
+    expect(current.classes.has('dark')).toBe(dark);
   });
 });

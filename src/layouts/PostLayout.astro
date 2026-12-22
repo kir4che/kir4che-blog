@@ -169,10 +169,10 @@ const articleSchema = {
   pageTitle={post.title}
   noindex={noindex}
 >
-  <fragment slot="head">
+  <Fragment slot="head">
     <meta property="article:published_time" content={new Date(post.date).toISOString()} />
     {post.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
-  </fragment>
+  </Fragment>
   <article class="bg-surface-secondary/80 rounded p-4 transition-all duration-300 md:p-6">
     {
       post.coverImage && (
