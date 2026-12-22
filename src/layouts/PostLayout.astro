@@ -10,7 +10,6 @@ import PostComments from '@/components/features/post/PostComments';
 import PostLangMenu from '@/components/features/post/PostLangMenu.astro';
 import TripMap from '@/components/features/post/TripMap';
 import PostMetaInfo from '@/components/features/post/PostMetaInfo.astro';
-import PostPasswordGate from '@/components/features/post/PostPasswordGate';
 import RelatedPosts from '@/components/features/post/RelatedPosts.astro';
 import Toc from '@/components/features/post/Toc';
 import {
@@ -39,20 +38,22 @@ import {
   Table,
   Video,
 } from '@/components/mdx';
+import avatarImage from '@/assets/images/avatar.webp';
 import Lightbox from '@/components/mdx/Lightbox';
 import CategoryBadge from '@/components/ui/CategoryBadge.astro';
 import KofiBtn from '@/components/ui/KofiBtn.astro';
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import { createTranslator } from '@/lib/i18n';
 import { getLocalizedPostPath, withLocalePrefix } from '@/lib/paths';
+import { toJsonLd } from '@/lib/seo';
 import { normalizeTag } from '@/lib/tags';
-import { createDateFormatter, parseToISODate } from '@/utils/date';
+import { formatDateYmd, parseToISODate } from '@/utils/date';
 
 interface Props {
   lang: Language;
   post: PostMeta;
   otherLangs?: Language[];
-  isProtected?: boolean;
+  noindex?: boolean;
   content?: MDXContentType;
   headings?: { depth: number; slug: string; text: string }[];
 }
@@ -61,7 +62,7 @@ const props = Astro.props;
 
 if (!props.post || !props.lang) throw new Error('PostLayout 至少需要提供 "post" 與 "lang" props。');
 
-const { lang, post, otherLangs = [], isProtected = false, content, headings = [] } = props as Props;
+const { lang, post, otherLangs = [], noindex = false, content, headings = [] } = props as Props;
 
 const MDX_COMPONENTS = {
   Accordion,
@@ -104,8 +105,7 @@ const tCommon = createTranslator(lang, 'common');
 const tPost = createTranslator(lang, 'PostPage');
 
 const publishedDate = post.date ? parseToISODate(post.date) : null;
-const dateFormatter = createDateFormatter(lang);
-const updatedAt = post.updatedAt ? dateFormatter(post.updatedAt) : null;
+const updatedAt = post.updatedAt ? formatDateYmd(post.updatedAt) : null;
 const hasPlaces = (post.places ?? []).length > 0;
 
 const tocHeadings = headings.map((h) => ({
@@ -146,7 +146,7 @@ const articleSchema = {
     name: 'kir4che',
     logo: {
       '@type': 'ImageObject',
-      url: new URL('images/avatar.webp', siteUrl).href,
+      url: new URL(avatarImage.src, siteUrl).href,
     },
   },
   mainEntityOfPage: {
@@ -157,162 +157,141 @@ const articleSchema = {
 ---
 
 <SiteLayout
-  title={isProtected ? tPost('passwordGate.title') : post.title}
-  description={isProtected ? tPost('passwordGate.description') : post.description}
-  type={!isProtected ? 'article' : 'website'}
-  image={!isProtected
-    ? {
-        url: `/og/${lang}/${post.slug}.png?v=2`,
-        width: 1200,
-        height: 630,
-        type: 'image/png',
-      }
-    : undefined}
-  pageTitle={!isProtected ? post.title : undefined}
+  title={post.title}
+  description={post.description}
+  type="article"
+  image={{
+    url: `/og/${lang}/${post.slug}.png?v=2`,
+    width: 1200,
+    height: 630,
+    type: 'image/png',
+  }}
+  pageTitle={post.title}
+  noindex={noindex}
 >
-  {
-    !isProtected && (
-      <fragment slot="head">
-        <meta property="article:published_time" content={new Date(post.date).toISOString()} />
-        {post.tags?.map((tag) => (
-          <meta property="article:tag" content={tag} />
-        ))}
-      </fragment>
-    )
-  }
-  {
-    isProtected && (
-      <PostPasswordGate
-        client:load
-        slug={post.slug}
-        lang={lang}
-        backHref={withLocalePrefix('/archives', lang)}
-      />
-    )
-  }
-  <div data-protected-content class:list={[{ hidden: isProtected }]}>
-    <>
-      <article class="bg-surface-secondary/80 rounded p-4 transition-all duration-300 md:p-6">
-        {
-          post.coverImage && (
-            <AstroImage
-              src={post.coverImage}
-              alt={`Cover image for ${post.title}`}
-              width={1200}
-              height={630}
-              widths={[340, 680, 896, 1200]}
-              sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1279px) calc(100vw - 3rem), 896px"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
-              draggable={false}
-              class="mb-4 h-45 w-full rounded object-cover object-[center_70%] select-none sm:h-56 xl:h-68"
-              transition:name={`post-cover-${post.slug}`}
-            />
-          )
-        }
-        <header class="mb-4">
-          <h1 class="mb-4" transition:name={`post-title-${post.slug}`}>{post.title}</h1>
-          <div class="flex-between flex-wrap gap-x-4 gap-y-1 select-none">
-            <CategoryBadge lang={lang} categories={post.categories ?? []} />
-            <div class="flex items-center gap-2">
-              <PostMetaInfo lang={lang} date={post.date} wordCount={post.wordCount} />
-              <span class="h-4 w-px bg-gray-200 transition-colors select-none dark:bg-gray-600/80"
-              ></span>
-              <div class="flex items-center gap-2">
-                {
-                  otherLangs.length > 0 && publishedDate && (
-                    <PostLangMenu
-                      curLang={lang}
-                      currSlug={post.slug}
-                      langs={otherLangs}
-                      t={tSettings}
-                    />
-                  )
-                }
-                <button
-                  type="button"
-                  data-share-action="native"
-                  data-msg-copied={tPost('share.copied')}
-                  data-msg-copy-failed={tPost('share.copyFailed')}
-                  class="inline-flex items-center gap-1.5 text-xs font-medium text-pink-700 dark:text-pink-300"
-                  aria-label={tPost('share.native')}
-                >
-                  <Share2 size={13} aria-hidden="true" />
-                  <span>{tPost('share.label')}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          {
-            post.showUpdatedAt && updatedAt?.datetime && (
-              <div class="dark:text-foreground-primary/70 flex justify-end text-xs text-gray-600">
-                <time datetime={updatedAt.datetime}>
-                  {tCommon('unit.updatedAt')} {updatedAt.display}
-                </time>
-              </div>
-            )
-          }
-        </header>
-        {hasPlaces && <TripMap client:visible places={post.places ?? []} />}
-        {
-          content ? (
-            <MDXContent id="post-body" Content={content} extraComponents={MDX_COMPONENTS} />
-          ) : null
-        }
-        <div class="pt-8">
-          <div class="rounded-xl bg-pink-50 p-5 text-center dark:bg-pink-900/10">
-            <p class="mb-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-              {tPost('thanks')}
-            </p>
-            <KofiBtn label={tCommon('kofiButton')} />
-          </div>
-          <PostComments client:visible slug={post.slug} hasPassword={isProtected} />
-          <footer>
+  <fragment slot="head">
+    <meta property="article:published_time" content={new Date(post.date).toISOString()} />
+    {post.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+  </fragment>
+  <article class="bg-surface-secondary/80 rounded p-4 transition-all duration-300 md:p-6">
+    {
+      post.coverImage && (
+        <AstroImage
+          src={post.coverImage}
+          alt={`Cover image for ${post.title}`}
+          width={1200}
+          height={630}
+          widths={[340, 680, 896, 1200]}
+          sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1279px) calc(100vw - 3rem), 896px"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+          draggable={false}
+          class="mb-4 h-45 w-full rounded object-cover object-[center_70%] select-none sm:h-56 xl:h-68"
+          transition:name={`post-cover-${post.slug}`}
+        />
+      )
+    }
+    <header class="mb-4">
+      <h1 class="mb-4" transition:name={`post-title-${post.slug}`}>{post.title}</h1>
+      <div class="flex-between flex-wrap gap-x-4 gap-y-1 select-none">
+        <CategoryBadge lang={lang} categories={post.categories ?? []} />
+        <div class="flex items-center gap-2">
+          <PostMetaInfo lang={lang} date={post.date} wordCount={post.wordCount} />
+          <span class="h-4 w-px bg-gray-200 transition-colors select-none dark:bg-gray-600/80"
+          ></span>
+          <div class="flex items-center gap-2">
             {
-              post.tags?.length > 0 && (
-                <div class="flex flex-wrap gap-2 pt-4 pb-2">
-                  {post.tags.map((tag) => {
-                    const normalizedTag = normalizeTag(tag, lang);
-                    if (!normalizedTag) return null;
-
-                    return (
-                      <a
-                        href={withLocalePrefix(`/tags/${normalizedTag.slug}`, lang)}
-                        class="inline-flex items-center rounded-full bg-pink-100/60 px-3 py-1 text-sm text-pink-700 transition-colors hover:bg-pink-200/70 dark:bg-pink-900/20 dark:text-pink-300 dark:hover:bg-pink-800/30"
-                        aria-label={`#${normalizedTag.name}`}
-                      >
-                        #{normalizedTag.name}
-                      </a>
-                    );
-                  })}
-                </div>
+              otherLangs.length > 0 && publishedDate && (
+                <PostLangMenu
+                  curLang={lang}
+                  currSlug={post.slug}
+                  langs={otherLangs}
+                  t={tSettings}
+                />
               )
             }
-          </footer>
+            <button
+              type="button"
+              data-share-action="native"
+              data-msg-copied={tPost('share.copied')}
+              data-msg-copy-failed={tPost('share.copyFailed')}
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-pink-700 dark:text-pink-300"
+              aria-label={tPost('share.native')}
+            >
+              <Share2 size={13} aria-hidden="true" />
+              <span>{tPost('share.label')}</span>
+            </button>
+          </div>
         </div>
-      </article>
-      <RelatedPosts
-        lang={lang}
-        currSlug={post.slug}
-        categories={post.categories ?? []}
-        tags={post.tags ?? []}
-      />
-      <Toc
-        client:load
-        headings={tocHeadings}
-        title={tPost('toc.title')}
-        expandLabel={tPost('toc.expand')}
-        collapseLabel={tPost('toc.collapse')}
-      />
-    </>
-  </div>
+      </div>
+      {
+        post.showUpdatedAt && updatedAt?.datetime && (
+          <div class="dark:text-foreground-primary/70 flex justify-end text-xs text-gray-600">
+            <time datetime={updatedAt.datetime}>
+              {tCommon('unit.updatedAt')} {updatedAt.display}
+            </time>
+          </div>
+        )
+      }
+    </header>
+    {hasPlaces && <TripMap client:visible places={post.places ?? []} />}
+    {
+      content ? (
+        <MDXContent id="post-body" Content={content} extraComponents={MDX_COMPONENTS} />
+      ) : null
+    }
+    <div class="pt-8">
+      <div class="rounded-xl bg-pink-50 p-5 text-center dark:bg-pink-900/10">
+        <p class="mb-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+          {tPost('thanks')}
+        </p>
+        <KofiBtn label={tCommon('kofiButton')} />
+      </div>
+      <PostComments client:visible slug={post.slug} />
+      <footer>
+        {
+          post.tags?.length > 0 && (
+            <div class="flex flex-wrap gap-2 pt-4 pb-2">
+              {post.tags.map((tag) => {
+                const normalizedTag = normalizeTag(tag, lang);
+                if (!normalizedTag) return null;
+
+                return (
+                  <a
+                    href={withLocalePrefix(`/tags/${normalizedTag.slug}`, lang)}
+                    class="inline-flex items-center rounded-full bg-pink-100/60 px-3 py-1 text-sm text-pink-700 transition-colors hover:bg-pink-200/70 dark:bg-pink-900/20 dark:text-pink-300 dark:hover:bg-pink-800/30"
+                    aria-label={`#${normalizedTag.name}`}
+                  >
+                    #{normalizedTag.name}
+                  </a>
+                );
+              })}
+            </div>
+          )
+        }
+      </footer>
+    </div>
+  </article>
+  <RelatedPosts
+    lang={lang}
+    currSlug={post.slug}
+    categories={post.categories ?? []}
+    tags={post.tags ?? []}
+  />
+  <Toc
+    client:load
+    headings={tocHeadings}
+    title={tPost('toc.title')}
+    expandLabel={tPost('toc.expand')}
+    collapseLabel={tPost('toc.collapse')}
+  />
   <Lightbox client:idle />
 </SiteLayout>
 
-<script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+<script type="application/ld+json" is:inline set:html={toJsonLd(articleSchema)} />
 <script>
-  import { LIGHTBOX_EVENT } from '@/components/mdx/LightboxEvents';
+  import { openLightbox } from '@/components/mdx/LightboxEvents';
   let lightboxSlides: { src: string; alt?: string }[] = [];
 
   const rebuildLightboxSlides = () => {
@@ -337,9 +316,7 @@ const articleSchema = {
 
     const index = Number(lbEl.dataset.lightboxGlobalIndex ?? 0);
     // 傳入 lightboxSlides 與 index 並觸發 lightbox 事件
-    window.dispatchEvent(
-      new CustomEvent(LIGHTBOX_EVENT, { detail: { slides: lightboxSlides, index } })
-    );
+    openLightbox({ slides: lightboxSlides, index });
   };
 
   document.addEventListener('click', handleLightboxClick);
@@ -382,12 +359,4 @@ const articleSchema = {
   init();
 
   document.addEventListener('astro:page-load', init);
-
-  // 監聽文章解鎖事件（PostPasswordGate），移除受保護內容的 hidden class。
-  if (!document.body.dataset.postUnlockInit) {
-    document.body.dataset.postUnlockInit = 'true';
-    window.addEventListener('post:unlocked', () => {
-      document.querySelector<HTMLElement>('[data-protected-content]')?.classList.remove('hidden');
-    });
-  }
 </script>

@@ -14,12 +14,12 @@
 
 ## 專案特色
 
-| 面向         | 內容                                                                                                       |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| **寫作系統** | Astro Content Collections 管理 MDX 文章，搭配 22 個自訂元件、分類、標籤、草稿狀態。                        |
-| **內容管理** | Keystatic 提供結構化 MDX 編輯；本機直接寫檔，production 透過 GitHub storage 寫入 repo。                    |
-| **閱讀體驗** | 支援目錄、圖片燈箱、相關文章、Utterances 留言、自製 CJK 搜尋、旅遊地圖、密碼保護、動態 OG 圖片與深色主題。 |
-| **部署方式** | 多數頁面靜態預渲染，密碼驗證與 OG 圖片由 server routes 處理，部署於 Vercel。                               |
+| 面向         | 內容                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| **寫作系統** | Astro Content Collections 管理 MDX 文章，搭配 22 個自訂元件、分類、標籤、草稿狀態。                            |
+| **內容管理** | Keystatic 提供結構化 MDX 編輯；本機直接寫檔，production 透過 GitHub storage 寫入 repo。                        |
+| **閱讀體驗** | 支援目錄、圖片燈箱、相關文章、Utterances 留言、自製 CJK 搜尋、旅遊地圖、密碼保護、自動產生 OG 圖片與深色主題。 |
+| **部署方式** | 多數頁面靜態預渲染，OG 圖片於 build 時產生；密碼驗證與受保護文章的內文由 server routes 處理，部署於 Vercel。   |
 
 ## 快速開始
 
@@ -32,6 +32,7 @@ Keystatic 後台位於 `/keystatic`，本機開發時使用 local storage，直�
 
 ```sh
 pnpm build             # 正式建置
+pnpm test              # 執行測試（含 build 產物檢查，需先 build）
 pnpm preview           # 預覽建置結果
 pnpm format:check      # 檢查格式
 pnpm new-post          # 快速建立新文章
@@ -46,5 +47,5 @@ pnpm new-post          # 快速建立新文章
 | 內容     | MDX + Content Collections (Zod schema) + Expressive Code                |
 | 圖片處理 | sharp + Astro `<Image>` (多尺寸 WebP/AVIF) + yet-another-react-lightbox |
 | CMS      | Keystatic (GitHub-backed, 22 個自訂 MDX 元件)                           |
-| 安全     | env-only 密碼 + Upstash Ratelimit sliding window                        |
+| 安全     | env-only 密碼 + HMAC 簽章 cookie + Upstash Ratelimit sliding window     |
 | 部署     | Vercel (SSG + server routes)                                            |

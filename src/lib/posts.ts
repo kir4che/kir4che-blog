@@ -64,6 +64,8 @@ const getPublishedBlogEntries = async (): Promise<PostEntry[]> => {
 // 產生文章的簡介
 const resolveDescription = (entry: PostEntry): string => {
   if (entry.data.description?.trim()) return entry.data.description.trim();
+  // 簡介會出現在列表與 search.json，不可從受保護的內文擷取。
+  if (entry.data.protected) return '';
   const body = entry.body ?? '';
   const plainText = body
     .replace(/[#*`_~[\]()]/g, '')
@@ -94,6 +96,7 @@ const normalizePostMeta = (entry: PostEntry, lang: Language, parsed?: ParsedEntr
     coverImage: entry.data.coverImage,
     places: entry.data.places,
     updatedAt: resolveUpdatedAt(entry.data.updatedAt),
+    showUpdatedAt: entry.data.showUpdatedAt,
     wordCount: countWordsFromMarkdown(entry.body ?? ''),
   };
 };
@@ -155,19 +158,3 @@ export const getPostsMeta = async (
 
   return posts.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 };
-
-// 取得特定文章的可用語系列表
-export const getPostAvailableLangs = async (targetSlug: string): Promise<Language[]> => {
-  const entries = await getPublishedBlogEntries();
-  const langs = new Set<Language>();
-
-  for (const entry of entries) {
-    const parsed = parseEntryLangAndSlug(entry);
-    if (!parsed.lang) continue;
-    if (parsed.slug === targetSlug) langs.add(parsed.lang);
-  }
-  return Array.from(langs);
-};
-
-// 產生文章解鎖用的 cookie 名稱
-export const getPostUnlockCookieName = (slug: string): string => `postUnlock-${slug}`;

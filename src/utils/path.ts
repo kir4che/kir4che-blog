@@ -16,6 +16,8 @@ export const normalizePathSlug = (slug: string): string => {
 // 將字串轉為 URL-friendly 的 slug
 export const slugify = (value: string): string =>
   value
+    // 先拆出重音符號（稍後隨其他符號一併濾除），讓 Pokémon 與 Pokemon 得到相同結果。
+    .normalize('NFD')
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')

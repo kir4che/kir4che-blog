@@ -8,6 +8,7 @@ import { withLocalePrefix } from '@/lib/paths';
 import { getPostsMeta } from '@/lib/posts';
 import { SUPPORTED_LANGUAGES } from '@/config';
 import type { PostMeta } from '@/types';
+import { formatDateYmd } from '@/utils/date';
 
 interface Props {
   items: PostMeta[];
@@ -37,8 +38,8 @@ const t = createTranslator(lang, 'ArchivePage');
 const link = (href: string) => withLocalePrefix(href, lang);
 
 const postsByYear = paginatedPosts.reduce<Record<string, PostMeta[]>>((acc, post) => {
-  const year = new Date(post.date).getFullYear();
-  if (Number.isNaN(year)) return acc;
+  const year = formatDateYmd(post.date)?.year;
+  if (year === undefined) return acc;
 
   const key = String(year);
   acc[key] ??= [];
@@ -76,7 +77,6 @@ const nextArchivesHref = withLocalePrefix(`/archives/${currPage + 1}`, lang);
     totalPages > 1 && (
       <Pagination
         slot="pagination"
-        t={t}
         link={link}
         basePath="/archives"
         currPage={currPage}

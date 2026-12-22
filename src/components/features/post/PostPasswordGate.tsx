@@ -8,16 +8,16 @@ interface PostPasswordGateProps {
   slug: string;
   lang: Language;
   backHref: string;
+  unlockedHref: string;
 }
 
 const LIMITS = { maxAttempts: 3, lockMs: 60_000 };
 
-const PostPasswordGate = ({ slug, lang, backHref }: PostPasswordGateProps) => {
+const PostPasswordGate = ({ slug, lang, backHref, unlockedHref }: PostPasswordGateProps) => {
   const tPost = createTranslator(lang, 'PostPage');
   const tCommon = createTranslator(lang, 'common');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(false);
 
   const lockKey = `lock:${slug}`; // 解鎖 timestamp（localStorage）
   const attemptsKey = `attempts:${slug}`; // 已嘗試次數（localStorage）
@@ -34,17 +34,19 @@ const PostPasswordGate = ({ slug, lang, backHref }: PostPasswordGateProps) => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const unlock = useCallback(() => {
-    setIsUnlocked(true);
     localStorage.removeItem(attemptsKey);
-    window.dispatchEvent(new CustomEvent('post:unlocked'));
-  }, [attemptsKey]);
+    window.location.replace(unlockedHref);
+  }, [attemptsKey, unlockedHref]);
 
   useEffect(() => {
-    // 檢查是否有成功解鎖標記（server 設定）
-    if (document.cookie.includes(`postUnlock-${slug}=`)) {
-      unlock();
-      return;
-    }
+    // 已解鎖過就直接前往文章；查詢失敗時維持顯示密碼表單。
+    const controller = new AbortController();
+    fetch(`/api/posts/${encodeURIComponent(slug)}/verify`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.unlocked) unlock();
+      })
+      .catch(() => {});
 
     // 每秒檢查 localStorage，自動推算剩餘鎖定時間。
     const tick = () => {
@@ -60,7 +62,10 @@ const PostPasswordGate = ({ slug, lang, backHref }: PostPasswordGateProps) => {
 
     tick();
     const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+    };
   }, [slug, unlock]);
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
@@ -110,8 +115,6 @@ const PostPasswordGate = ({ slug, lang, backHref }: PostPasswordGateProps) => {
       setPassword('');
     }
   };
-
-  if (isUnlocked) return null;
 
   const isLocked = lockRemain > 0;
 

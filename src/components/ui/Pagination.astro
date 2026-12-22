@@ -1,9 +1,9 @@
 ---
-import type { LinkBuilder, Translator } from '@/types';
+import { createTranslator, getLocaleFromUrl } from '@/lib/i18n';
+import type { LinkBuilder } from '@/types';
 import { ChevronLeft, ChevronRight } from '@lucide/astro';
 
 interface Props {
-  t: Translator;
   link: LinkBuilder;
   basePath?: string;
   page1Path?: string;
@@ -11,8 +11,10 @@ interface Props {
   totalPages: number;
 }
 
-const { t, link, basePath = '', page1Path, currPage = 1, totalPages } = Astro.props;
-if (!t || !link || totalPages <= 1) return null;
+const { link, basePath = '', page1Path, currPage = 1, totalPages } = Astro.props;
+if (!link || totalPages <= 1) return null;
+
+const t = createTranslator(getLocaleFromUrl(Astro.url), 'common.pagination');
 
 const safeCurrent = Math.min(Math.max(currPage, 1), totalPages);
 

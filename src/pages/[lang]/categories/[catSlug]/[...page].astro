@@ -11,6 +11,7 @@ import {
 import { createTranslator, resolveLanguage } from '@/lib/i18n';
 import { paginate } from '@/lib/pagination';
 import { withLocalePrefix } from '@/lib/paths';
+import { toJsonLd } from '@/lib/seo';
 import { getPostsMeta } from '@/lib/posts';
 import { DEFAULT_POSTS_PER_PAGE, SUPPORTED_LANGUAGES } from '@/config';
 import type { Category, CategoryInfo, PostMeta } from '@/types';
@@ -207,7 +208,6 @@ const breadcrumbSchema = {
     totalPages > 1 && (
       <Pagination
         slot="pagination"
-        t={t}
         link={link}
         basePath={`/categories/${catSlug}`}
         currPage={safePage}
@@ -217,4 +217,4 @@ const breadcrumbSchema = {
   }
 </PostListLayout>
 
-<script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+<script type="application/ld+json" is:inline set:html={toJsonLd(breadcrumbSchema)} />

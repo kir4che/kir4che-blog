@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import lightboxStylesUrl from 'yet-another-react-lightbox/styles.css?url';
 
-import { LIGHTBOX_EVENT, openLightbox, type LightboxPayload } from './LightboxEvents';
+import { LIGHTBOX_EVENT, type LightboxPayload } from './LightboxEvents';
 
 type LoadedLightbox = ComponentType<{
   open: boolean;

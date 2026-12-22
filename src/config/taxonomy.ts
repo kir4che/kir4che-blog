@@ -1,6 +1,5 @@
 import type { Category, CategoryColorScheme, TagDefinition } from '@/types';
 
-const mono = (c: string): CategoryColorScheme => ({ light: c, dark: c });
 const dual = (l: string, d: string): CategoryColorScheme => ({ light: l, dark: d });
 
 const cat = (slug: string, tw: string, en: string, color: CategoryColorScheme): Category => ({
@@ -85,7 +84,6 @@ export const tagMap: Record<string, TagDefinition> = {
   notes: tag('notes', '筆記', 'Notes'),
   pip: tag('pip', 'PiP', 'PiP'),
   pokemon: tag('pokemon', 'Pokemon', 'Pokemon'),
-  pokmon: tag('pokmon', '寶可夢', 'Pokemon'),
   react: tag('react', 'React', 'React'),
   security: tag('security', '資訊安全', 'Security'),
   seo: tag('seo', 'SEO', 'SEO'),

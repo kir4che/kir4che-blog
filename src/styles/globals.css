@@ -127,11 +127,6 @@
 }
 
 @layer base {
-  body.preload,
-  body.preload * {
-    transition: none !important;
-  }
-
   *,
   *::before,
   *::after {

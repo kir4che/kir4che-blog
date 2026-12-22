@@ -1,63 +1,38 @@
-export const prerender = false;
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
-import type { APIRoute } from 'astro';
-
-import { CONFIG, DEFAULT_LANGUAGE } from '@/config';
-import { OgImage } from '@/lib/og/OgImage';
-import { getOgPostBySlug } from '@/lib/og/getOgPost';
 import { ImageResponse } from '@vercel/og';
-import notoSansTCFontUrl from '@/assets/og/NotoSansTC-Bold.ttf?inline';
+import type { APIRoute, GetStaticPaths } from 'astro';
 
-const notoSansTCFont = Uint8Array.from(
-  Buffer.from(notoSansTCFontUrl.split(',')[1], 'base64')
-).buffer;
-const ogFonts = [
-  { name: 'Noto Sans TC', data: notoSansTCFont, weight: 700 as const, style: 'normal' as const },
-];
+import { CONFIG, SUPPORTED_LANGUAGES } from '@/config';
+import { OgImage, type OgImageProps } from '@/lib/og/OgImage';
+import { getPostsMeta } from '@/lib/posts';
+import { normalizeTag } from '@/lib/tags';
 
-export const GET: APIRoute = async ({ params, url }) => {
-  const slugParam = params.slug;
-  if (!slugParam) return new Response('Not found', { status: 404 });
+// build 時產生靜態圖檔：字型不必打包進 serverless function，草稿也不會有對應網址。
+export const prerender = true;
 
-  const contentSlug = Array.isArray(slugParam) ? slugParam.join('/') : slugParam;
+const fontData = readFile(path.resolve('src/assets/og/NotoSansTC-Bold.ttf'));
 
-  const post = await getOgPostBySlug(contentSlug);
-  if (!post) return new Response('Not found', { status: 404 });
+export const getStaticPaths = (async () => {
+  const paths = await Promise.all(
+    SUPPORTED_LANGUAGES.map(async (lang) =>
+      (await getPostsMeta(lang)).map((post) => ({
+        params: { slug: `${lang}/${post.slug}` },
+        props: {
+          siteName: CONFIG.siteInfo.blog.siteName[lang],
+          title: post.title,
+          tags: post.tags.map((tag) => normalizeTag(tag, lang)?.name ?? tag),
+        } satisfies OgImageProps,
+      }))
+    )
+  );
+  return paths.flat();
+}) satisfies GetStaticPaths;
 
-  const siteName =
-    CONFIG.siteInfo.blog.siteName[post.lang] ?? CONFIG.siteInfo.blog.siteName[DEFAULT_LANGUAGE];
-
-  try {
-    const image = new ImageResponse(
-      OgImage({
-        siteName,
-        title: post.title,
-        tags: post.tags,
-      }),
-      {
-        width: 1200,
-        height: 630,
-        fonts: ogFonts,
-      }
-    );
-
-    const buffer = new Uint8Array(await image.arrayBuffer());
-
-    return new Response(Buffer.from(buffer), {
-      headers: {
-        'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=31536000, immutable',
-      },
-    });
-  } catch {
-    const fallbackResponse = await fetch(new URL('/images/default-og.jpg', url));
-    const fallbackBuffer = Buffer.from(await fallbackResponse.arrayBuffer());
-
-    return new Response(fallbackBuffer, {
-      headers: {
-        'Content-Type': 'image/jpeg',
-        'Cache-Control': 'public, max-age=31536000, immutable',
-      },
-    });
-  }
-};
+export const GET: APIRoute<OgImageProps> = async ({ props }) =>
+  new ImageResponse(OgImage(props), {
+    width: 1200,
+    height: 630,
+    fonts: [{ name: 'Noto Sans TC', data: await fontData, weight: 700, style: 'normal' }],
+  });

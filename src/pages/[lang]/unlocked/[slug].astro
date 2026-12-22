@@ -1,0 +1,36 @@
+---
+import PostLayout from '@/layouts/PostLayout.astro';
+import { getPathLangs } from '@/lib/alternates';
+import { isSupportedLanguage } from '@/lib/i18n';
+import { getLocalizedPostPath } from '@/lib/paths';
+import { getUnlockCookieName, isValidUnlockToken } from '@/lib/post-unlock';
+import { getPost } from '@/lib/posts';
+
+// 受保護文章的內文只由此 route 輸出，不會寫進任何靜態檔。
+export const prerender = false;
+
+const { lang, slug } = Astro.params;
+if (!isSupportedLanguage(lang) || !slug) return new Response('Not found', { status: 404 });
+
+// 不論文章是否存在，未解鎖時一律導回原網址。
+const gateHref = encodeURI(getLocalizedPostPath(lang, slug));
+const password = import.meta.env.DEFAULT_POST_PASSWORD ?? '';
+const token = Astro.cookies.get(getUnlockCookieName(slug))?.value;
+if (!isValidUnlockToken(token, { slug, password })) return Astro.redirect(gateHref);
+
+const post = await getPost(lang, slug);
+if (!post?.protected) return Astro.redirect(gateHref);
+
+const otherLangs = (await getPathLangs(slug)).filter((l) => l !== lang);
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<PostLayout
+  lang={lang}
+  post={post}
+  otherLangs={otherLangs}
+  content={post.rendered?.Content}
+  headings={post.headings}
+  noindex
+/>

@@ -5,7 +5,9 @@
     "env.d.ts",
     "./worker-configuration.d.ts",
     "src/middleware.ts",
-    "keystatic.config.tsx"
+    "keystatic.config.tsx",
+    "tests",
+    "vitest.config.ts"
   ],
   "exclude": ["dist"],
   "compilerOptions": {

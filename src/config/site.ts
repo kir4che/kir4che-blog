@@ -11,6 +11,8 @@ export const SUPPORTED_LANGUAGES = Object.keys(LANGUAGE_TO_LOCALE_MAP) as Array<
 
 export const DEFAULT_LANGUAGE: Language = 'tw';
 export const DEFAULT_POSTS_PER_PAGE = 10;
+// 固定時區，避免顯示日期隨 build 機器改變。
+export const SITE_TIME_ZONE = 'Asia/Taipei';
 
 export const CONFIG = {
   siteInfo: {
@@ -36,11 +38,6 @@ export const CONFIG = {
       github: 'https://github.com/kir4che',
       bluesky: 'https://bsky.app/profile/kir4che.bsky.social',
     },
-  },
-  languages: {
-    supportedLanguages: SUPPORTED_LANGUAGES,
-    default: DEFAULT_LANGUAGE,
-    languageToLocale: LANGUAGE_TO_LOCALE_MAP,
   },
   paths: {
     languagePaths: {

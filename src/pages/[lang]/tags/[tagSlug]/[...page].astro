@@ -77,7 +77,6 @@ const nextTagHref = withLocalePrefix(`/tags/${tagSlug}/${currPage + 1}`, lang);
     totalPages > 1 && (
       <Pagination
         slot="pagination"
-        t={t}
         link={link}
         basePath={`/tags/${tagSlug}`}
         currPage={currPage}

@@ -27,6 +27,10 @@ export const getLocalizedPostPath = (lang: Language, slug: string): string => {
   return `${basePath}${getPostPath(slug)}`;
 };
 
+// 受保護文章解鎖後的路徑（由伺服器驗證 cookie 後輸出）
+export const getUnlockedPostPath = (lang: Language, slug: string): string =>
+  withLocalePrefix(`/unlocked${getPostPath(slug)}`, lang);
+
 // 移除 pathname 中的語系前綴
 export const stripLocalePrefix = (pathname: string): string => {
   const match = matchLanguageBasePath(pathname);

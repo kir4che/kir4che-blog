@@ -1,24 +1,10 @@
 {
   "common": {
-    "all": "全部",
-    "allPosts": "所有文章",
-    "readMore": "閱讀更多",
-    "error": {
-      "title": "發生錯誤",
-      "message": "載入此內容時出現問題，請重新整理頁面。"
-    },
     "unit": {
-      "posts": "篇",
       "words": "字",
       "updatedAt": "更新於"
     },
     "button": {
-      "publish": "發佈",
-      "publishing": "發佈中...",
-      "saveDraft": "儲存為草稿",
-      "saving": "儲存中...",
-      "cancel": "取消",
-      "retry": "重試",
       "submit": "送出",
       "verifying": "驗證中..."
     },
@@ -40,13 +26,11 @@
   },
   "settings": {
     "theme": {
-      "title": "切換主題",
       "dark": "深色模式",
       "light": "淺色模式"
     },
     "language": {
       "title": "選擇語言",
-      "current": "當前語言",
       "tw": "中文",
       "en": "English",
       "short": {
@@ -69,7 +53,6 @@
     },
     "categories": "文章分類",
     "tags": "標籤雲",
-    "latestVideo": "最新影片",
     "usefulSites": {
       "title": "好用網站",
       "items": {
@@ -85,17 +68,12 @@
   "HomePage": {
     "title": "首頁",
     "description": "分享前端開發經驗與生活記錄的個人部落格，記錄我的學習歷程與日常生活點滴，歡迎閱讀。",
-    "announcement": "",
-    "search": "搜尋文章",
-    "latestPosts": "最新文章",
-    "morePosts": "更多文章",
-    "noContent": "空空如也"
+    "announcement": ""
   },
   "AboutPage": {
     "title": "關於我",
     "description": "嗨，我是 Molly，一名迷茫中的前端菜鳥，熱愛嘗試各種新事物，喜歡分享學習過程中的點滴與生活中的小確幸。",
     "intro": "嗨，我是 Molly 🍒",
-    "coverImageAlt": "關於我的封面圖片",
     "personalInfo": {
       "job": "👩🏻‍💻 目前是一名前端菜鳥",
       "mbti": "🦫 MBTI 是務實的 ISTJ（物流師）",
@@ -132,15 +110,9 @@
   },
   "ArchivePage": {
     "title": "文章列表",
-    "description": "瀏覽所有文章，依月份和年份分類。",
-    "search": "搜尋文章",
-    "latestPosts": "最新文章",
-    "morePosts": "更多文章",
-    "noPosts": "尚無文章",
-    "loadFailed": "無法載入文章，請稍後再試。"
+    "description": "瀏覽所有文章，依月份和年份分類。"
   },
   "PostPage": {
-    "lastUpdated": "最後更新於",
     "thanks": "如果你覺得這篇文章對你有幫助，可以請我喝杯奶茶 (◍•ᴗ•◍)❤",
     "relatedPosts": "相關文章",
     "enterPassword": "輸入密碼",
@@ -169,8 +141,6 @@
     "title": "文章分類",
     "postCount": "共 {count} 篇文章",
     "noCategories": "尚無分類",
-    "categoryNotFound": "尚無該分類",
-    "loadFailed": "無法載入分類，請稍後再試。",
     "breadcrumb": {
       "categories": "分類"
     }
@@ -178,9 +148,7 @@
   "TagsPage": {
     "title": "標籤",
     "postCount": "共 {count} 篇文章",
-    "noTags": "尚無標籤",
-    "loadFailed": "無法載入標籤，請稍後再試。",
-    "backToTags": "返回標籤列表"
+    "noTags": "尚無標籤"
   },
   "NotFoundPage": {
     "title": "找不到這個頁面",

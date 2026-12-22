@@ -69,12 +69,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
         const markdown = turndown.turndown(mainContent);
 
+        // 沿用原回應的快取限制，避免解鎖後的內文被共用快取保存。
+        const cacheControl = res.headers.get('cache-control');
+
         return new Response(markdown, {
           status: 200,
           headers: {
             'Content-Type': 'text/markdown; charset=utf-8',
             Link: linkHeader,
             Vary: 'Accept',
+            ...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
           },
         });
       }

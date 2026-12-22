@@ -38,13 +38,15 @@ export const getTagsByPosts = (
 
   // 逐篇文章處理
   for (const post of posts) {
-    // 逐一處理文章內的標籤
+    // 同一篇文章的不同寫法（CSS、css）只算一次，與標籤頁列出的篇數一致。
+    const seen = new Set<string>();
     for (const rawTag of post.tags) {
       const original = rawTag?.trim();
       if (!original) continue;
 
       const key = slugify(original);
-      if (!key) continue;
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
 
       const entry = tagCounts.get(key);
       tagCounts.set(key, {

@@ -1,6 +1,8 @@
 ---
+import avatarImage from '@/assets/images/avatar.webp';
 import { CONFIG, DEFAULT_LANGUAGE, LANGUAGE_TO_LOCALE_MAP } from '@/config';
 import { getLocaleFromUrl } from '@/lib/i18n';
+import { toJsonLd } from '@/lib/seo';
 
 interface Props {
   pageTitle?: string;
@@ -52,7 +54,7 @@ const entries: JsonLd[] = [
     url: siteOrigin,
     name: CONFIG.siteInfo.name,
     alternateName,
-    logo: `${siteOrigin}/images/avatar.webp`,
+    logo: new URL(avatarImage.src, siteUrl).href,
     sameAs,
   },
   // Person
@@ -83,7 +85,7 @@ const entries: JsonLd[] = [
 
 const structuredDataScripts = entries.map((entry) => ({
   type: 'application/ld+json',
-  content: JSON.stringify(entry),
+  content: toJsonLd(entry),
 }));
 ---
 

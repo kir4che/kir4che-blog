@@ -1,5 +1,3 @@
-export type MediaType = 'image' | 'video';
-
 export type ObjectPosition = 'top' | 'center' | 'bottom';
 
 export type MediaItem =

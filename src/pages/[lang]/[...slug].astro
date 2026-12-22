@@ -1,7 +1,11 @@
 ---
+import PostPasswordGate from '@/components/features/post/PostPasswordGate';
 import PostLayout from '@/layouts/PostLayout.astro';
-import { resolveLanguage } from '@/lib/i18n';
-import { getPost, getPostAvailableLangs, getPostMetaBySlug, getPostsMeta } from '@/lib/posts';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { getPathLangs } from '@/lib/alternates';
+import { createTranslator, resolveLanguage } from '@/lib/i18n';
+import { getUnlockedPostPath, withLocalePrefix } from '@/lib/paths';
+import { getPost, getPostMetaBySlug, getPostsMeta } from '@/lib/posts';
 import { SUPPORTED_LANGUAGES } from '@/config';
 
 export const getStaticPaths = async () => {
@@ -21,19 +25,30 @@ if (!slug) return Astro.redirect('/404', 404);
 const postMeta = await getPostMetaBySlug(lang, slug);
 if (!postMeta) return Astro.redirect('/404', 404);
 
-const isProtected = !!postMeta.protected;
-const post = await getPost(lang, slug);
-const availableLangs = await getPostAvailableLangs(slug);
-const otherLangs = availableLangs.filter((l) => l !== lang);
-const displayPost = post ?? postMeta;
-const postContent = post?.rendered?.Content ?? null;
+// 靜態頁任何人都讀得到，受保護文章在此只輸出密碼表單，不可載入內文。
+const post = postMeta.protected ? null : await getPost(lang, slug);
+const otherLangs = (await getPathLangs(slug)).filter((l) => l !== lang);
+const t = createTranslator(lang, 'PostPage');
 ---
 
-<PostLayout
-  lang={lang}
-  post={displayPost}
-  otherLangs={otherLangs}
-  isProtected={isProtected}
-  content={postContent}
-  headings={post?.headings ?? []}
-/>
+{
+  post ? (
+    <PostLayout
+      lang={lang}
+      post={post}
+      otherLangs={otherLangs}
+      content={post.rendered?.Content}
+      headings={post.headings}
+    />
+  ) : (
+    <SiteLayout title={t('passwordGate.title')} description={t('passwordGate.description')}>
+      <PostPasswordGate
+        client:load
+        slug={slug}
+        lang={lang}
+        backHref={withLocalePrefix('/archives', lang)}
+        unlockedHref={getUnlockedPostPath(lang, slug)}
+      />
+    </SiteLayout>
+  )
+}

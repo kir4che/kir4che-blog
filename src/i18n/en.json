@@ -1,27 +1,10 @@
 {
   "common": {
-    "all": "All",
-    "allPosts": "All Posts",
-    "readMore": "Read More",
-    "error": {
-      "title": "Error",
-      "message": "Something went wrong while loading this content. Please refresh the page.",
-      "editorFailed": "Editor failed to load",
-      "editorMessage": "Please refresh the page or go back and try again",
-      "backToAdmin": "Back to admin"
-    },
     "unit": {
-      "posts": "posts",
       "words": "words",
       "updatedAt": "Updated"
     },
     "button": {
-      "publish": "Publish",
-      "publishing": "Publishing...",
-      "saveDraft": "Save as Draft",
-      "saving": "Saving...",
-      "cancel": "Cancel",
-      "retry": "Retry",
       "submit": "Submit",
       "verifying": "Verifying..."
     },
@@ -43,13 +26,11 @@
   },
   "settings": {
     "theme": {
-      "title": "Switch Theme",
       "dark": "Dark Mode",
       "light": "Light Mode"
     },
     "language": {
       "title": "Select Language",
-      "current": "Current Language",
       "tw": "中文",
       "en": "English",
       "short": {
@@ -72,7 +53,6 @@
     },
     "categories": "Categories",
     "tags": "Tags",
-    "latestVideo": "Latest Video",
     "usefulSites": {
       "title": "My Websites",
       "items": {
@@ -88,17 +68,12 @@
   "HomePage": {
     "title": "Home",
     "description": "A personal blog sharing front-end development experience and everyday life, documenting learning journeys and daily moments. Welcome and enjoy reading.",
-    "announcement": "",
-    "search": "Search Posts",
-    "latestPosts": "Latest Posts",
-    "morePosts": "More Posts",
-    "noContent": "Empty here"
+    "announcement": ""
   },
   "AboutPage": {
     "title": "About Me",
     "description": "Hi, I’m Molly, a frontend developer who loves building web interfaces, playing games, and documenting life through vlogs. Get to know my work and passions.",
     "intro": "Hi, I'm Molly 🍒",
-    "coverImageAlt": "About page cover image",
     "personalInfo": {
       "job": "👩🏻‍💻 Frontend dev leveling up my skills",
       "mbti": "🦫 MBTI is a practical ISTJ (Logistician)",
@@ -135,15 +110,9 @@
   },
   "ArchivePage": {
     "title": "Archives",
-    "description": "Browse all posts by month and year.",
-    "search": "Search Posts",
-    "latestPosts": "Latest Posts",
-    "morePosts": "More Posts",
-    "noPosts": "No posts yet.",
-    "loadFailed": "Failed to load posts. Please try again later."
+    "description": "Browse all posts by month and year."
   },
   "PostPage": {
-    "lastUpdated": "Last updated on",
     "thanks": "If you found this post helpful, consider buying me a milktea (◍•ᴗ•◍)❤",
     "relatedPosts": "Related Posts",
     "enterPassword": "Enter password",
@@ -172,8 +141,6 @@
     "title": "Categories",
     "postCount": "{count} posts in total",
     "noCategories": "No Categories yet.",
-    "categoryNotFound": "Category not found.",
-    "loadFailed": "Failed to load categories. Please try again later.",
     "breadcrumb": {
       "categories": "Categories"
     }
@@ -181,9 +148,7 @@
   "TagsPage": {
     "title": "Tags",
     "postCount": "{count} posts in total",
-    "noTags": "No Tags yet.",
-    "loadFailed": "Failed to load tags. Please try again later.",
-    "backToTags": "Back to Tags"
+    "noTags": "No Tags yet."
   },
   "NotFoundPage": {
     "title": "Page not found",
