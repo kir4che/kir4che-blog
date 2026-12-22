@@ -89,7 +89,9 @@ describe.skipIf(pages.length === 0)('build 產物', () => {
       const byType = (type: string) => blocks.find((block) => block['@type'] === type);
 
       expect(byType('WebPage').url, file).toBe(canonical);
-      expect(byType('WebPage').inLanguage, file).toBe(html.match(/<html lang="([^"]+)"/)?.[1]);
+      expect(byType('WebPage').inLanguage, file).toBe(
+        html.match(/<html[^>]*\slang="([^"]+)"/)?.[1]
+      );
       const article = byType('Article');
       if (article) expect(`${article.mainEntityOfPage['@id']}/`, file).toBe(canonical);
 
